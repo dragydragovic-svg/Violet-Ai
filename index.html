@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09070f">
+  <title>VIOLET AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{--bg:#09070f;--panel:#15111f;--panel2:#1d172b;--purple:#9b5cff;--purple2:#7136c9;--text:#f7f3ff;--muted:#a99fb9;--line:#30263f}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 85% 0%,#24113d 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    .app{max-width:760px;margin:auto;padding:20px 16px 90px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px}
+    .brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--purple)}.pill{font-size:11px;color:#d8c2ff;border:1px solid #55327e;padding:6px 10px;border-radius:20px}
+    h1{font-size:28px;line-height:1.15;margin:8px 0}.sub{color:var(--muted);margin:0 0 20px}
+    .hero{background:linear-gradient(135deg,#25133d,#171021 70%);border:1px solid #4b2a70;border-radius:22px;padding:20px;margin-bottom:16px}
+    .hero small{color:#cdb4f4}.hero h2{margin:8px 0;font-size:22px}.hero p{color:#c0b5ce;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 22px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+    .stat strong{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12px}
+    .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.sectionhead h3{margin:0;font-size:17px}
+    button{border:0;border-radius:12px;background:var(--purple);color:white;padding:11px 14px;font-weight:700;cursor:pointer}
+    button.secondary{background:#2a2038;border:1px solid #49345f;color:#e8dcfa}button.ghost{background:transparent;color:#c9a9ff;padding:7px}
+    input,textarea,select{width:100%;background:#0e0b15;border:1px solid #3a2e4a;border-radius:11px;color:var(--text);padding:12px;font:inherit;outline:none}
+    textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px}.row>*{flex:1}
+    .goal{padding:13px 0;border-bottom:1px solid var(--line)}.goal:last-child{border:0}.goaltop{display:flex;justify-content:space-between;gap:10px}.goalname{font-weight:650}.muted{color:var(--muted);font-size:12px}
+    .bar{height:7px;background:#30263b;border-radius:8px;margin:10px 0 5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7136c9,#c18aff);border-radius:8px}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:#100c18ed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+    .tabs button{background:transparent;color:var(--muted);font-size:12px;padding:8px 10px;flex:1;max-width:130px}.tabs button.active{background:#2b1b40;color:#e5ccff}
+    .view{display:none}.view.active{display:block}.hidden{display:none!important}.photo{width:100%;max-height:280px;object-fit:contain;background:#0d0a12;border-radius:12px;margin-top:10px}
+    .note{color:#bdb2ca;font-size:12px;line-height:1.5}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}
+    .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#2c2040;border:1px solid #684398;padding:10px 15px;border-radius:12px;display:none}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">VIOLET <span>AI</span></div><div class="pill">TVŮJ OSOBNÍ PROSTOR</div></header>
+  <main>
+    <section id="home" class="view active">
+      <h1>Ahoj! 👋</h1><p class="sub">Malé kroky. Skutečný pokrok.</p>
+      <div class="hero"><small>TVŮJ PROSTOR PRO RŮST</small><h2>Co dnes posuneš dál?</h2><p>Sleduj cíle, zapisuj pokrok a připrav si otázky pro AI kouče.</p></div>
+      <div class="stats">
+        <div class="stat"><strong id="goalCount">0</strong><span>Aktivní cíle</span></div>
+        <div class="stat"><strong id="doneCount">0</strong><span>Dokončené cíle</span></div>
+        <div class="stat"><strong id="noteCount">0</strong><span>Zápisky</span></div>
+        <div class="stat"><strong id="photoCount">0</strong><span>Přidané fotky</span></div>
+      </div>
+      <div class="sectionhead"><h3>Tvoje cíle</h3><button onclick="show('goals')">Zobrazit vše</button></div>
+      <div class="card" id="homeGoals"><p class="muted">Zatím tu nemáš žádný cíl. Přidej svůj první.</p></div>
+      <div class="sectionhead"><h3>Rychlý zápis</h3></div>
+      <div class="card"><textarea id="quickNote" placeholder="Co se ti dnes povedlo? Na čem chceš pracovat?"></textarea><div style="display:flex;justify-content:flex-end;margin-top:9px"><button onclick="saveQuickNote()">Uložit zápis</button></div></div>
+    </section>
+
+    <section id="goals" class="view">
+      <h1>Tvoje cíle 🎯</h1><p class="sub">Rozděl si velké plány na dosažitelné kroky.</p>
+      <div class="card">
+        <h3 style="margin-top:0">Přidat nový cíl</h3>
+        <input id="goalTitle" placeholder="Např. Zlepšit přihrávky">
+        <div class="row" style="margin-top:9px"><select id="goalCategory"><option>Fotbal</option><option>Škola</option><option>Osobní rozvoj</option><option>Ostatní</option></select><input id="goalTarget" type="number" min="1" max="100" value="10" placeholder="Cíl v %"></div>
+        <button style="width:100%;margin-top:10px" onclick="addGoal()">+ Přidat cíl</button>
+      </div>
+      <div class="sectionhead"><h3>Aktivní cíle</h3></div><div class="card" id="goalList"><p class="muted">Zatím žádné cíle.</p></div>
+    </section>
+
+    <section id="coach" class="view">
+      <h1>AI kouč ✦</h1><p class="sub">Připrav si zadání a otevři ChatGPT pro skutečnou AI analýzu.</p>
+      <div class="card">
+        <label class="muted">S čím chceš pomoct?</label>
+        <select id="coachType" style="margin:7px 0 10px"><option>Naplánovat a rozdělit můj cíl</option><option>Zhodnotit můj pokrok</option><option>Vymyslet další kroky</option><option>Upřímně zkritizovat můj plán</option><option>Analyzovat fotku, kterou přiložím v ChatGPT</option></select>
+        <textarea id="coachPrompt" placeholder="Popiš svůj cíl, situaci nebo co potřebuješ vyřešit..."></textarea>
+        <button style="width:100%;margin-top:10px" onclick="makePrompt()">Připravit zadání pro ChatGPT</button>
+        <div id="promptResult" class="hidden" style="margin-top:12px"><textarea id="generatedPrompt" readonly></textarea><div class="row" style="margin-top:8px"><button class="secondary" onclick="copyPrompt()">Kopírovat zadání</button><button onclick="openChatGPT()">Otevřít ChatGPT ↗</button></div></div>
+        <p class="note">Poznámka: tato první verze nemá vlastní přímé AI připojení. Zadání zkopíruješ do ChatGPT; pokud chceš analýzu fotky, přilož ji tam také.</p>
+      </div>
+    </section>
+
+    <section id="photos" class="view">
+      <h1>Fotogalerie 📸</h1><p class="sub">Ulož si fotky pro vlastní přehled a porovnání pokroku.</p>
+      <div class="card"><input id="photoInput" type="file" accept="image/*" multiple><p class="note">Fotky zůstávají v tomto zařízení. Pro AI hodnocení je přilož přímo do konverzace v ChatGPT.</p><div id="photoList"></div></div>
+    </section>
+
+    <section id="journal" class="view">
+      <h1>Deník 📝</h1><p class="sub">Zapisuj si myšlenky, nápady a malé výhry.</p>
+      <div class="card"><textarea id="journalText" placeholder="Dnešní zápis..."></textarea><button style="width:100%;margin-top:9px" onclick="saveJournal()">Uložit do deníku</button></div>
+      <div class="sectionhead"><h3>Předchozí zápisy</h3></div><div class="card" id="journalList"><p class="muted">Zatím žádné zápisy.</p></div>
+    </section>
+  </main>
+</div>
+<nav class="tabs">
+  <button class="active" data-view="home" onclick="show('home',this)">⌂<br>Domů</button>
+  <button data-view="goals" onclick="show('goals',this)">◎<br>Cíle</button>
+  <button data-view="coach" onclick="show('coach',this)">✦<br>AI kouč</button>
+  <button data-view="photos" onclick="show('photos',this)">▧<br>Fotky</button>
+  <button data-view="journal" onclick="show('journal',this)">☷<br>Deník</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('violet_'+k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('violet_'+k,JSON.stringify(v));
+let goals=get('goals'), notes=get('notes'), photos=get('photos');
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',1900)}
+function show(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));(btn||document.querySelector('[data-view="'+id+'"]')).classList.add('active');render()}
+function addGoal(){let title=document.getElementById('goalTitle').value.trim();if(!title)return toast('Napiš název cíle.');goals.push({id:Date.now(),title,cat:document.getElementById('goalCategory').value,progress:0});put('goals',goals);document.getElementById('goalTitle').value='';render();toast('Cíl přidán.')}
+function updateGoal(id,delta){let g=goals.find(x=>x.id===id);if(!g)return;g.progress=Math.max(0,Math.min(100,g.progress+delta));put('goals',goals);render()}
+function deleteGoal(id){goals=goals.filter(x=>x.id!==id);put('goals',goals);render()}
+function goalHTML(g){return `<div class="goal"><div class="goaltop"><div><div class="goalname">${esc(g.title)}</div><div class="muted">${esc(g.cat)}</div></div><strong>${g.progress}%</strong></div><div class="bar"><i style="width:${g.progress}%"></i></div><div class="row"><button class="secondary" onclick="updateGoal(${g.id},10)">+10 %</button><button class="secondary" onclick="updateGoal(${g.id},-10)">−10 %</button><button class="ghost" onclick="deleteGoal(${g.id})">Smazat</button></div></div>`}
+function saveQuickNote(){let t=document.getElementById('quickNote').value.trim();if(!t)return;notes.unshift({text:t,date:new Date().toLocaleString('cs-CZ')});put('notes',notes);document.getElementById('quickNote').value='';render();toast('Zápis uložen.')}
+function saveJournal(){let t=document.getElementById('journalText').value.trim();if(!t)return;notes.unshift({text:t,date:new Date().toLocaleString('cs-CZ')});put('notes',notes);document.getElementById('journalText').value='';render();toast('Zápis uložen.')}
+function makePrompt(){let t=document.getElementById('coachPrompt').value.trim();if(!t)return toast('Nejdřív popiš, co potřebuješ.');let type=document.getElementById('coachType').value;let p=`Chovej se jako můj věcný a upřímný osobní kouč. Buď konkrétní, realistický a respektující. Nehodnoť mou hodnotu jako člověka.\\n\\nÚkol: ${type}.\\n\\nMoje zadání: ${t}\\n\\nDej mi praktickou zpětnou vazbu a konkrétní další kroky.`;document.getElementById('generatedPrompt').value=p;document.getElementById('promptResult').classList.remove('hidden')}
+async function copyPrompt(){let t=document.getElementById('generatedPrompt').value;try{await navigator.clipboard.writeText(t);toast('Zadání zkopírováno.')}catch{document.getElementById('generatedPrompt').select();toast('Text označen – zkopíruj ho.')}}function openChatGPT(){window.open('https://chatgpt.com/','_blank')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){document.getElementById('goalCount').textContent=goals.filter(g=>g.progress<100).length;document.getElementById('doneCount').textContent=goals.filter(g=>g.progress===100).length;document.getElementById('noteCount').textContent=notes.length;document.getElementById('photoCount').textContent=photos.length;document.getElementById('homeGoals').innerHTML=goals.length?goals.slice(0,3).map(g=>`<div class="goal"><div class="goaltop"><span class="goalname">${esc(g.title)}</span><strong>${g.progress}%</strong></div><div class="bar"><i style="width:${g.progress}%"></i></div></div>`).join(''):'<p class="muted">Zatím tu nemáš žádný cíl. Přidej svůj první.</p>';document.getElementById('goalList').innerHTML=goals.length?goals.map(goalHTML).join(''):'<p class="muted">Zatím žádné cíle.</p>';document.getElementById('journalList').innerHTML=notes.length?notes.map(n=>`<div class="listitem"><div class="muted">${esc(n.date)}</div><div style="margin-top:5px">${esc(n.text)}</div></div>`).join(''):'<p class="muted">Zatím žádné zápisy.</p>';document.getElementById('photoList').innerHTML=photos.map(p=>`<div class="listitem"><div class="muted">${esc(p.name)}</div><img class="photo" src="${p.data}" alt="Uložená fotografie"></div>`).join('')}
+document.getElementById('photoInput').addEventListener('change',async e=>{for(const f of [...e.target.files]){if(f.size>1500000){toast('Fotka je příliš velká (limit 1,5 MB).');continue}let data=await new Promise(r=>{let fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});photos.unshift({name:f.name,data});}try{put('photos',photos);render();toast('Fotky přidány.')}catch{photos=[];put('photos',photos);toast('Úložiště je plné. Zkus menší fotky.')}e.target.value=''});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
