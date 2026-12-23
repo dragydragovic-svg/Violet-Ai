@@ -113,4 +113,8 @@ document.getElementById('photoInput').addEventListener('change',async e=>{for(co
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
 </script>
-</body></html>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+</script></body></html>
